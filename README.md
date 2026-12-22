@@ -1,87 +1,41 @@
-# Malaria Detection based on the domain - Deep Learning
+# Malaria image classification
 
-## Problem Definition
+For my MIT Professional Education applied data science capstone, I compared convolutional networks on 64 × 64 RGB microscopy images. Class 0 denotes an uninfected cell and class 1 a parasitized cell. This repository preserves two original notebook runs and provides a new standalone comparison script.
 
-The goal of this project is to create a robust automated system capable of classifying red blood cells in microscopic images as either infected with malaria (parasitized) or not (uninfected). This system aims to alleviate the challenges of traditional diagnostic methods, which require manual examination by skilled professionals, are time-consuming, and subject to human error due to variability in expert interpretation.
+## What the archived runs showed
 
-### Context
+| Notebook | Recorded test accuracy | What to revisit |
+| --- | ---: | --- |
+| [CNN with augmentation setup](model3_data_augmentation.ipynb) | 51.77% | The fit call used arrays directly, bypassing the augmentation generator. |
+| [VGG16 transfer learning](model4_vgg16.ipynb) | 49.04% | Audit preprocessing, label alignment and the frozen feature extractor before interpreting predictions. |
 
-Malaria detection is crucial due to the disease's high prevalence and mortality rate, particularly among young children. Traditional manual diagnosis is labor-intensive and subject to human error, potentially leading to misdiagnosis and delays in treatment that can result in severe health consequences or fatality. An automated system could significantly reduce these risks by providing rapid and accurate diagnoses.
+The reported test set contained 2,600 images. Both runs were close to 50% accuracy. These are exploratory results and do not establish clinical performance. The notebooks reference arrays from the original session. Their saved results are preserved.
 
-### Objectives
+## Run the new comparison
 
-- Build a computer vision model that can distinguish between parasitized and uninfected red blood cells from microscopic images.
-- Provide high diagnostic accuracy to support healthcare professionals in making informed decisions quickly, improving patient outcomes, and optimizing the use of medical resources.
+[experiment.py](experiment.py) implements a basic CNN, batch normalization, training-only augmentation and VGG16 with its own preprocessing. The script uses sparse binary class IDs, a stratified validation split, early stopping and explicit test metrics.
 
-### Key Questions
+For a lightweight software check using synthetic squares, run the following in a Python 3.11 or 3.12 virtual environment.
 
-1. How can we ensure the model generalizes well to new, unseen data?
-2. What features most accurately signify malaria infection in blood cells?
-3. How can the model's performance be balanced between precision and recall to minimize the impact of false negatives and positives?
+```sh
+python -m pip install numpy scikit-learn
+python experiment.py --smoke
+python -m unittest -v
+```
 
-## Data Description
+The smoke test uses logistic regression on an artificial signal. It checks the data and metrics path only. The forward-pass test runs when TensorFlow is installed.
 
-- **Parasitized**: Contains the Plasmodium parasite which causes malaria.
-- **Uninfected**: Free of the Plasmodium parasites.
+For full training, prepare a local NumPy archive with authorized image data. Store `x_train` and `x_test` as uint8 arrays of shape (N, 64, 64, 3) and `y_train` and `y_test` as one-dimensional integer arrays. Keep samples from a given patient in one split. The built-in validation split is image-level, so replace it with a grouped split if multiple images share a patient.
 
-The images have been preprocessed to ensure uniform size and converted to 4D arrays suitable for input into a convolutional neural network. Labels have been created for both types of images for training and testing the model.
+```sh
+python -m pip install -r requirements.txt
+python -m unittest -v
+python experiment.py --data local/cells.npz --model baseline
+python experiment.py --data local/cells.npz --model batchnorm
+python experiment.py --data local/cells.npz --model augmented
+python experiment.py --data local/cells.npz --model vgg16
+```
 
-- **Training images shape**: (24957, 64, 64, 3)
-- **Test images shape**: (2600, 64, 64, 3)
-- **Training images pixel range**: 0 - 255
-- **Testing images pixel range**: 0 - 255
+VGG16 downloads ImageNet weights on first use. Each run reports accuracy, precision, recall, F1 and a confusion matrix with true classes in rows. The training images and weights are excluded. Use the test split only after fixing the experiment design.
 
-## Models Used
-
-### Deep Learning Models
-
-1. **Model 1**: Basic Convolutional Neural Network (CNN)
-2. **Model 2**: CNN with Batch Normalization
-3. **Model 3**: CNN with Data Augmentation
-4. **Model 4**: Pre-trained model (VGG16)
-
-## Visualization and Evaluation Metrics
-
-- **Accuracy**: Measures the overall correctness of the model.
-- **Precision**: Measures the accuracy of the positive predictions.
-- **Recall**: Measures the ability of the model to find all relevant cases.
-- **F1 Score**: Harmonic mean of precision and recall.
-- **Confusion Matrix**: Visual representation of the model's performance.
-
-## Usage
-
-Clone the repository:
-git clone https://github.com/csinga/MalariaDetection.git
-cd MalariaDetection
-
-## Install dependencies:
-
-pip install -r requirements.txt
-
-## Repository Structure
-
-```plaintext
-MalariaDetection/
-├── data/
-│   ├── train/
-│   │   ├── parasitized/
-│   │   └── uninfected/
-│   └── test/
-│       ├── parasitized/
-│       └── uninfected/
-├── models/
-│   ├── model1_basic_cnn.ipynb
-│   ├── model2_batch_norm.ipynb
-│   ├── model3_data_augmentation.ipynb
-│   └── model4_vgg16.ipynb
-├── notebooks/
-│   ├── data_preprocessing.ipynb
-│   ├── exploratory_data_analysis.ipynb
-│   └── model_training_evaluation.ipynb
-├── utils/
-│   ├── data_loader.ipynb
-│   ├── image_preprocessing.ipynb
-│   └── evaluation_metrics.ipynb
-├── README.md
-├── requirements.txt
-└── .gitignore
+Author · Cedric Singa
