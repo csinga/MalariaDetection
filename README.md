@@ -1,5 +1,7 @@
 # Malaria image classification
 
+[Portfolio study](https://csinga.github.io/projects/malaria/) · [Figure 1](https://csinga.github.io/media/malaria-1.jpg) · [Figure 2](https://csinga.github.io/media/malaria-2.jpg)
+
 For my MIT Professional Education applied data science capstone, I compared convolutional networks on 64 × 64 RGB microscopy images. Class 0 denotes an uninfected cell and class 1 a parasitized cell. This repository preserves two original notebook runs and provides a new standalone comparison script.
 
 ## What the archived runs showed
