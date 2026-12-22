@@ -1,0 +1,36 @@
+name: Microscopy model checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "experiment.py"
+      - "test_experiment.py"
+      - "requirements.txt"
+      - ".github/workflows/model-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      TF_CPP_MIN_LOG_LEVEL: "2"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU test dependencies
+        run: python -m pip install tensorflow-cpu==2.18.1 numpy==1.26.4 scikit-learn==1.6.1
+      - name: Verify TensorFlow and run all four forward passes
+        run: |
+          python -c "import tensorflow as tf; print(tf.__version__)"
+          python -m unittest -v
+          python experiment.py --smoke
